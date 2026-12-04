@@ -1,0 +1,48 @@
+{
+  "name": "@dopler-effect-2019/stage-publishing-workspaces-demo-utils",
+  "version": "0.1.0",
+  "description": "Name normalization for the workspace staged-publishing demo",
+  "main": "lib/index.js",
+  "scripts": {
+    "test": "node --test './test/**/*.js'",
+    "eslint": "eslint \"**/*.{js,cjs,ts,mjs,jsx,tsx}\"",
+    "lint": "npm run eslint",
+    "lintfix": "npm run eslint -- --fix",
+    "postlint": "template-oss-check",
+    "template-oss-apply": "template-oss-apply --force",
+    "snap": "node --test --test-update-snapshots './test/**/*.js'",
+    "test:cover": "node --test --experimental-test-coverage --test-timeout=3000 --test-coverage-lines=100 --test-coverage-functions=100 --test-coverage-branches=100 './test/**/*.js'",
+    "posttest": "npm run lint"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "engines": {
+    "node": "^24.15.0 || ^26.0.0"
+  },
+  "devDependencies": {
+    "@npmcli/eslint-config": "^7.0.0",
+    "@npmcli/template-oss": "git+https://github.com/reggi/template-oss.git#7eddc9431db9f27d66d782ab2bf238b7e5ffdce0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/reggi/stage-publishing-workspaces-demo.git",
+    "directory": "packages/utils"
+  },
+  "templateOSS": {
+    "//@npmcli/template-oss": "This file is partially managed by @npmcli/template-oss. Edits may be overwritten.",
+    "publish": true,
+    "publishMode": "stage",
+    "testRunner": "node:test",
+    "macCI": false,
+    "dependabot": false,
+    "version": "5.2.0"
+  },
+  "author": "GitHub Inc.",
+  "files": [
+    "bin/",
+    "lib/"
+  ]
+}

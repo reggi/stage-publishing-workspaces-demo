@@ -1,0 +1,41 @@
+# This file is automatically added by @npmcli/template-oss. Do not edit.
+
+name: Release Readiness
+
+on:
+  pull_request_target:
+    types: [ opened, reopened, edited, synchronize, ready_for_review, labeled, unlabeled ]
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+  checks: write
+
+jobs:
+  readiness:
+    name: Evaluate release readiness
+    if: github.repository_owner == 'reggi'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout trusted base
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - name: Check release readiness
+        uses: actions/github-script@v7
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+        with:
+          script: |
+            const readiness = require('./.github/scripts/release-readiness.js')
+            await readiness.update(github, context.repo, Number(process.env.PR_NUMBER), {
+              headSha: process.env.PR_SHA,
+            })

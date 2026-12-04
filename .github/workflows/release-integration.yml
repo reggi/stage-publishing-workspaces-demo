@@ -1,0 +1,72 @@
+# This file is automatically added by @npmcli/template-oss. Do not edit.
+
+name: Release Integration
+
+on:
+  workflow_dispatch:
+    inputs:
+      releases:
+        required: true
+        type: string
+        description: 'A json array of releases. Required fields: publish: tagName, publishTag. publish check: pkgName, version'
+  workflow_call:
+    inputs:
+      releases:
+        required: true
+        type: string
+        description: 'A json array of releases. Required fields: publish: tagName, publishTag. publish check: pkgName, version'
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Stage Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: stage-${{ github.repository }}-${{ fromJSON(inputs.releases)[0].sha }}
+      cancel-in-progress: false
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ fromJSON(inputs.releases)[0].sha }}
+      - name: Setup Git User
+        run: |
+          git config --global user.email "npm-cli+bot@github.com"
+          git config --global user.name "npm CLI robot"
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        id: node
+        with:
+          node-version: 26.x
+          check-latest: contains('26.x', '.x')
+          cache: npm
+      - name: Install Latest npm
+        uses: ./.github/actions/install-latest-npm
+        with:
+          node: ${{ steps.node.outputs.node-version }}
+      - name: Install Dependencies
+        run: npm i --ignore-scripts --no-audit --no-fund
+      - name: Stage released packages with OIDC
+        env:
+          RELEASES: ${{ steps.release-tags.outputs.releases || inputs.releases }}
+          PUBLISH_COMMAND: '["npm"]'
+        run: node .github/scripts/stage-release.js stage
+      - name: Save staging record
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: stage-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/stage-release/record.json
+          if-no-files-found: error
+      - name: Write staging summary
+        if: always()
+        run: node .github/scripts/stage-release.js report >> "$GITHUB_STEP_SUMMARY"

@@ -38,9 +38,25 @@ Do not edit generated workflows directly. CI uses Linux and Windows, not macOS.
 
 The template dependency is pinned to `reggi/template-oss` at `7eddc9431db9f27d66d782ab2bf238b7e5ffdce0`. Each package uses `publishMode: "stage"`. The helper packs each selected package separately and stages its exact tarball. This is not a test of direct `npm stage publish --workspaces` support.
 
-This checkout has local setup only. No packages, GitHub releases, or stages have been published for this demo. Before enabling release automation, publish the initial packages manually, establish matching GitHub release baselines, and configure a stage-only trusted publisher for each package. Each publisher must trust `reggi/stage-publishing-workspaces-demo` and the calling workflow `release.yml`.
+Actions is disabled during bootstrap. No packages, GitHub releases, or stages have been published for this demo. Before enabling release automation, publish the initial packages manually, establish matching GitHub release baselines, and configure a stage-only trusted publisher for each package. Each publisher must trust `reggi/stage-publishing-workspaces-demo` and the calling workflow `release.yml`.
 
-The remote repository has no commits or branches yet. Template-oss reads remote branches when it generates workflow branch filters. After the initial `main` branch exists, run template generation again before adding the workflows to the setup PR. Until then, the generated branch filters are incomplete.
+The workflow branch filters are generated from the remote `main` branch.
+
+### Initial manual publication
+
+Run these commands from a clean checkout of the pushed setup commit. They publish three real public packages at `0.1.0`. Use your npm account and complete its authentication prompts. If `npm whoami` fails, run `npm login --registry=https://registry.npmjs.org/` first.
+
+```sh
+npm whoami --registry=https://registry.npmjs.org/ &&
+npm publish --workspace=packages/utils --access=public --ignore-scripts --registry=https://registry.npmjs.org/ &&
+npm view '@dopler-effect-2019/stage-publishing-workspaces-demo-utils@0.1.0' version --registry=https://registry.npmjs.org/ &&
+npm publish --workspace=packages/core --access=public --ignore-scripts --registry=https://registry.npmjs.org/ &&
+npm view '@dopler-effect-2019/stage-publishing-workspaces-demo-core@0.1.0' version --registry=https://registry.npmjs.org/ &&
+npm publish . --workspaces=false --access=public --ignore-scripts --registry=https://registry.npmjs.org/ &&
+npm view '@dopler-effect-2019/stage-publishing-workspaces-demo@0.1.0' version --registry=https://registry.npmjs.org/
+```
+
+The registry checks prevent the next publication if a dependency is not yet visible. If a check fails after a successful publication, wait for that version to become public. Then continue with the failed check and the remaining commands. Do not republish a version that is already public.
 
 The approval order is utils, core, then root. Approval requires manual inspection and npm 2FA. Verify all selected public package versions and tarball integrities before creating their GitHub releases.
 
