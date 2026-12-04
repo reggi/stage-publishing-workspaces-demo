@@ -27,7 +27,7 @@
   },
   "devDependencies": {
     "@npmcli/eslint-config": "^7.0.0",
-    "@npmcli/template-oss": "git+https://github.com/reggi/template-oss.git#7eddc9431db9f27d66d782ab2bf238b7e5ffdce0"
+    "@npmcli/template-oss": "git+https://github.com/reggi/template-oss.git#6555cd7f7cf928541b4180aa839a9ce9a2dd2b8e"
   },
   "repository": {
     "type": "git",
