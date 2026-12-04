@@ -1,6 +1,6 @@
 {
   "name": "@dopler-effect-2019/stage-publishing-workspaces-demo-core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Greeting formatter for the workspace staged-publishing demo",
   "main": "lib/index.js",
   "scripts": {
@@ -23,7 +23,7 @@
     "node": "^24.15.0 || ^26.0.0"
   },
   "dependencies": {
-    "@dopler-effect-2019/stage-publishing-workspaces-demo-utils": "^0.1.0"
+    "@dopler-effect-2019/stage-publishing-workspaces-demo-utils": "^0.1.1"
   },
   "devDependencies": {
     "@npmcli/eslint-config": "^7.0.0",

@@ -1,6 +1,6 @@
 {
   "name": "@dopler-effect-2019/stage-publishing-workspaces-demo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Workspace demo for OIDC staged publishing with template-oss",
   "main": "lib/index.js",
   "workspaces": [
@@ -28,7 +28,7 @@
     "node": "^24.15.0 || ^26.0.0"
   },
   "dependencies": {
-    "@dopler-effect-2019/stage-publishing-workspaces-demo-core": "^0.1.0"
+    "@dopler-effect-2019/stage-publishing-workspaces-demo-core": "^0.1.1"
   },
   "devDependencies": {
     "@npmcli/eslint-config": "^7.0.0",
