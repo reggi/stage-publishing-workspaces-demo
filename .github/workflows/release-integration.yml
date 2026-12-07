@@ -59,7 +59,8 @@ jobs:
         env:
           RELEASES: ${{ steps.release-tags.outputs.releases || inputs.releases }}
           PUBLISH_COMMAND: '["npm"]'
-        run: node .github/scripts/stage-release.js stage
+        # Recovery can check out an older source than the workflow commit.
+        run: GITHUB_SHA="$(git rev-parse HEAD)" node .github/scripts/stage-release.js stage
       - name: Save staging record
         if: always()
         uses: actions/upload-artifact@v7
