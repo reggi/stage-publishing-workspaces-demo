@@ -36,7 +36,7 @@ Do not edit generated workflows directly. CI uses Linux and Windows, not macOS.
 
 ## Publishing
 
-The template dependency is pinned to `reggi/template-oss` at `6555cd7f7cf928541b4180aa839a9ce9a2dd2b8e`. Each package uses `publishMode: "stage"`. The helper packs each selected package separately and stages its exact tarball. This is not a test of direct `npm stage publish --workspaces` support.
+The template dependency is pinned to `reggi/template-oss` at `6681906cba03249b4f9d47ba6dffb67a9cbba73b`. Each package uses `publishMode: "stage"`. The helper packs each selected package separately and stages its exact tarball. This is not a test of direct `npm stage publish --workspaces` support.
 
 Actions is disabled during bootstrap. No packages, GitHub releases, or stages have been published for this demo. Before enabling release automation, publish the initial packages manually, establish matching GitHub release baselines, and configure a stage-only trusted publisher for each package. Each publisher must trust `reggi/stage-publishing-workspaces-demo` and the calling workflow `release.yml`.
 

@@ -6,12 +6,33 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      source-run-id:
+        description: 'Original failed release run with a saved staging record'
+        required: true
+        type: string
+      source-run-attempt:
+        description: 'Original attempt that saved the record, not a later rerun'
+        required: true
+        default: '1'
+        type: string
+      confirm-no-stages:
+        description: 'I checked npm: no stages exist for any selected package version'
+        required: true
+        default: false
+        type: boolean
+
+concurrency:
+  group: staging-recovery-${{ github.repository }}-${{ github.event_name == 'workflow_dispatch' && inputs.source-run-id || github.run_id }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
   pull-requests: write
   checks: write
   issues: read
+  actions: read
 
 jobs:
   release:
@@ -23,7 +44,7 @@ jobs:
       pr-branch: ${{ steps.release.outputs.pr-branch }}
       pr-number: ${{ steps.release.outputs.pr-number }}
       pr-sha: ${{ steps.release.outputs.pr-sha }}
-      releases: ${{ steps.release.outputs.releases }}
+      releases: ${{ steps.recovery.outputs.releases || steps.release.outputs.releases }}
       check-id: ${{ steps.create-check.outputs.check-id }}
     name: Release
     if: github.repository_owner == 'reggi'
@@ -51,8 +72,42 @@ jobs:
           node: ${{ steps.node.outputs.node-version }}
       - name: Install Dependencies
         run: npm i --ignore-scripts --no-audit --no-fund
+      - name: Download original staging record
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/download-artifact@v8
+        with:
+          name: stage-release-${{ inputs.source-run-id }}-${{ inputs.source-run-attempt }}
+          path: ${{ runner.temp }}/staging-recovery
+          run-id: ${{ inputs.source-run-id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Prepare staging recovery
+        id: recovery
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/github-script@v7
+        env:
+          SOURCE_RUN_ID: ${{ inputs.source-run-id }}
+          SOURCE_ATTEMPT: ${{ inputs.source-run-attempt }}
+          CONFIRM_NO_STAGES: ${{ inputs.confirm-no-stages }}
+          RECORD_FILE: ${{ runner.temp }}/staging-recovery/record.json
+          RELEASE_BRANCH: ${{ github.ref_name }}
+        with:
+          script: |
+            const fs = require('node:fs')
+            const recover = require('./.github/scripts/staging-recovery.js')
+            const readiness = require('./.github/scripts/release-readiness.js')
+            const releases = await recover(github, context.repo, {
+              record: JSON.parse(fs.readFileSync(process.env.RECORD_FILE, 'utf8')),
+              branch: process.env.RELEASE_BRANCH,
+              sourceRunId: process.env.SOURCE_RUN_ID,
+              sourceAttempt: process.env.SOURCE_ATTEMPT,
+              runAttempt: process.env.GITHUB_RUN_ATTEMPT,
+              confirmed: process.env.CONFIRM_NO_STAGES === 'true',
+              pendingLabels: await readiness.getPendingLabels(github, context.repo, process.env.RELEASE_BRANCH),
+            })
+            core.setOutput('releases', JSON.stringify(releases))
       - name: Release Please
         id: release
+        if: github.event_name != 'workflow_dispatch'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npx --offline template-oss-release-please --branch="${{ github.ref_name }}" --backport="" --defaultTag="latest" --publishMode=stage

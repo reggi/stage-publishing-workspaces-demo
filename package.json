@@ -32,7 +32,7 @@
   },
   "devDependencies": {
     "@npmcli/eslint-config": "^7.0.0",
-    "@npmcli/template-oss": "git+https://github.com/reggi/template-oss.git#6555cd7f7cf928541b4180aa839a9ce9a2dd2b8e"
+    "@npmcli/template-oss": "git+https://github.com/reggi/template-oss.git#6681906cba03249b4f9d47ba6dffb67a9cbba73b"
   },
   "repository": {
     "type": "git",
